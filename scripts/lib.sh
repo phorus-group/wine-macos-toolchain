@@ -7,7 +7,7 @@ ARCH="${ARCH:-$(uname -m)}"
 PINS="$ROOT/pins.json"
 DOWNLOADS="$BUILD/downloads"
 OUT="$BUILD/toolchain-$ARCH"
-DIST="$BUILD/dist"
+DIST="$BUILD/dist/$ARCH"
 export ROOT BUILD ARCH PINS DOWNLOADS OUT DIST
 
 pin() {

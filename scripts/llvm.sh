@@ -1,14 +1,12 @@
 #!/bin/bash
-# Builds the LLVM libraries that DXMT links into its unix library, into $OUT/llvm.
+# Builds the LLVM libraries that DXMT links into its unix library, into <stage>/llvm.
+#   llvm.sh <stage>
 source "$(dirname "$0")/lib.sh"
 
-prefix="$OUT/llvm"
-if [ -f "$prefix/lib/libLLVMCore.a" ]; then
-  exit 0
-fi
+stage="$1"
 src="$(checkout llvm)"
 cmake -B "$BUILD/obj/llvm-$ARCH" -S "$src/llvm" \
-  -DCMAKE_INSTALL_PREFIX="$prefix" \
+  -DCMAKE_INSTALL_PREFIX="$stage/llvm" \
   -DCMAKE_OSX_ARCHITECTURES="$ARCH" \
   -DLLVM_HOST_TRIPLE="$ARCH-apple-darwin" \
   -DLLVM_ENABLE_ASSERTIONS=On \

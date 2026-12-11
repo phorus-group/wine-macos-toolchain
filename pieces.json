@@ -1,0 +1,53 @@
+{
+  "base": {
+    "files": ["pins.json", "scripts/install.sh"]
+  },
+  "brew": {
+    "pins": ["brew"],
+    "files": ["scripts/brew.sh"]
+  },
+  "freetype": {
+    "pins": ["freetype"],
+    "files": ["scripts/hostlibs.sh"]
+  },
+  "gmp": {
+    "pins": ["gmp"],
+    "files": ["scripts/hostlibs.sh"]
+  },
+  "nettle": {
+    "pins": ["nettle"],
+    "files": ["scripts/hostlibs.sh"],
+    "deps": ["gmp"]
+  },
+  "libunistring": {
+    "pins": ["libunistring"],
+    "files": ["scripts/hostlibs.sh"]
+  },
+  "libtasn1": {
+    "pins": ["libtasn1"],
+    "files": ["scripts/hostlibs.sh"]
+  },
+  "gnutls": {
+    "pins": ["gnutls"],
+    "files": ["scripts/hostlibs.sh"],
+    "deps": ["gmp", "nettle", "libunistring", "libtasn1"]
+  },
+  "llvm": {
+    "arch": ["x86_64"],
+    "pins": ["llvm"],
+    "files": ["scripts/llvm.sh"]
+  },
+  "moltenvk": {
+    "pins": ["moltenvk"],
+    "files": ["scripts/sdk.sh"]
+  },
+  "llvm-mingw": {
+    "pins": ["llvm-mingw"],
+    "files": ["scripts/sdk.sh"]
+  },
+  "vulkan-loader": {
+    "arch": ["arm64"],
+    "pins": ["vulkan-loader"],
+    "files": ["scripts/sdk.sh"]
+  }
+}

@@ -17,5 +17,6 @@ while read -r formula keg keg_only; do
   fi
 done < "$dir/brew/formulae.txt"
 for pc in "$dir"/hostlibs/lib/pkgconfig/*.pc; do
+  [ -f "$pc" ] || continue
   sed -i '' "s|^prefix=.*|prefix=$dir/hostlibs|" "$pc"
 done

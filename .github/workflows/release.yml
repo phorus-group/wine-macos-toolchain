@@ -6,14 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag of the release to build for"
+        description: "Tag of the release to build for. A draft builds its target commit"
         type: string
         required: true
-      ref:
-        description: "Branch or commit to build, for a draft release whose tag does not exist yet. Empty builds the tag"
-        type: string
-        required: false
-        default: ""
 
 jobs:
   notify-start:
@@ -49,39 +44,54 @@ jobs:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
       ARCH: ${{ matrix.arch }}
     steps:
-      - name: Check for the release file
-        id: existing
+      - name: Read the release and the previous release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          release="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,assets)"
           present=false
-          if grep -qx "wine-macos-toolchain-$TAG-$ARCH.tar.xz" < <(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); then
+          if jq -e --arg name "toolchain-$ARCH.json" '.assets | map(.name) | index($name)' <<< "$release" > /dev/null; then
             present=true
           fi
-          echo "present=$present" >> "$GITHUB_OUTPUT"
+          ref="$TAG"
+          if [ "$(jq -r .isDraft <<< "$release")" = true ]; then
+            ref="$(jq -r .targetCommitish <<< "$release")"
+          fi
+          previous="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --json tagName -q '.[].tagName' | grep -vxF "$TAG" | head -n 1 || true)"
+          manifest=""
+          if [ -n "$previous" ] && grep -qxF "toolchain-$ARCH.json" < <(gh release view "$previous" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); then
+            manifest="https://github.com/$GITHUB_REPOSITORY/releases/download/$previous/toolchain-$ARCH.json"
+          fi
+          {
+            echo "present=$present"
+            echo "ref=$ref"
+            echo "previous=$manifest"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
-        if: ${{ steps.existing.outputs.present != 'true' }}
+        if: ${{ steps.release.outputs.present != 'true' }}
         with:
-          ref: ${{ inputs.ref || env.TAG }}
+          ref: ${{ steps.release.outputs.ref }}
 
-      - name: Build and pack the toolchain
-        if: ${{ steps.existing.outputs.present != 'true' }}
+      - name: Build the changed pieces and copy the others
+        if: ${{ steps.release.outputs.present != 'true' }}
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           RELEASE_VERSION: ${{ env.TAG }}
+          PREVIOUS: ${{ steps.release.outputs.previous }}
         run: make toolchain
 
       - uses: actions/upload-artifact@v4
-        if: ${{ steps.existing.outputs.present != 'true' }}
+        if: ${{ steps.release.outputs.present != 'true' }}
         with:
           name: toolchain-${{ matrix.arch }}
-          path: build/dist/wine-macos-toolchain-*.tar.xz
+          path: build/dist/${{ matrix.arch }}/
           compression-level: 0
 
       - name: Mark the build
         id: built
-        if: ${{ steps.existing.outputs.present != 'true' }}
+        if: ${{ steps.release.outputs.present != 'true' }}
         run: echo "built-$ARCH=true" >> "$GITHUB_OUTPUT"
 
   publish:
@@ -99,15 +109,19 @@ jobs:
           path: ${{ runner.temp }}/release
           merge-multiple: true
 
-      - name: Upload the files and their SHA-256
+      - name: Upload the pieces, the manifests and their SHA-256
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ runner.temp }}/release
         run: |
           cd "$RELEASE"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'wine-macos-toolchain-*.tar.xz' --skip-existing || true
-          sha256sum -- wine-macos-toolchain-*.tar.xz > SHA256SUMS
-          gh release upload "$TAG" wine-macos-toolchain-*.tar.xz SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" ./*.tar.xz --repo "$GITHUB_REPOSITORY" --clobber
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'toolchain-*.json' --skip-existing || true
+          {
+            jq -r '.pieces[] | "\(.sha256)  \(.file)"' toolchain-*.json
+            sha256sum -- toolchain-*.json
+          } > SHA256SUMS
+          gh release upload "$TAG" toolchain-*.json SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
 
   notify-end:
     name: Notify pipeline finished
