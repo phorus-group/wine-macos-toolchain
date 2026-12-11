@@ -91,11 +91,11 @@ while IFS= read -r name; do
   else
     if [ "$name" != base ] && [ "$name" != brew ] && [ "$brew_copied" = true ] && [ "$brew_installed" = false ]; then
       echo "Installing the Homebrew kegs of the copied brew piece" >&2
-      "$OUT/install.sh" >&2
+      "$OUT/install.sh" >&2 < /dev/null
       brew_installed=true
     fi
     echo "Building $name" >&2
-    build_piece "$name" "$stage"
+    build_piece "$name" "$stage" < /dev/null
     tar -cf - -C "$stage" . | xz -T0 > "$DIST/$file"
     built_by="$(jq -c -n --arg version "$version" --arg commit "$commit" '{version: $version, commit: $commit}')"
     action=built
