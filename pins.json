@@ -1,0 +1,110 @@
+{
+  "brew": [
+    "bison",
+    "pkg-config",
+    "mingw-w64",
+    "freetype",
+    "gnutls",
+    "sdl2",
+    "molten-vk",
+    "meson",
+    "ninja",
+    "cmake"
+  ],
+  "freetype": {
+    "kind": "archive",
+    "version": "2.13.3",
+    "url": "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz",
+    "sha256": "0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289",
+    "licence": "FTL OR GPL-2.0-or-later",
+    "licence_url": "https://gitlab.freedesktop.org/freetype/freetype/-/raw/VER-2-13-3/LICENSE.TXT",
+    "licence_extra": [
+      "docs/FTL.TXT"
+    ]
+  },
+  "gmp": {
+    "kind": "archive",
+    "version": "6.3.0",
+    "url": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
+    "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898",
+    "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+    "licence_file": "COPYING.LESSERv3",
+    "licence_extra": [
+      "COPYINGv3"
+    ]
+  },
+  "nettle": {
+    "kind": "archive",
+    "version": "3.10.1",
+    "url": "https://ftp.gnu.org/gnu/nettle/nettle-3.10.1.tar.gz",
+    "sha256": "b0fcdd7fc0cdea6e80dcf1dd85ba794af0d5b4a57e26397eee3bc193272d9132",
+    "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+    "licence_url": "https://git.lysator.liu.se/nettle/nettle/-/raw/nettle_3.10.1_release_20241230/COPYING.LESSERv3",
+    "licence_extra": [
+      "COPYINGv3"
+    ]
+  },
+  "libunistring": {
+    "kind": "archive",
+    "version": "1.3",
+    "url": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.3.tar.xz",
+    "sha256": "f245786c831d25150f3dfb4317cda1acc5e3f79a5da4ad073ddca58886569527",
+    "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+    "licence_file": "COPYING.LIB",
+    "licence_extra": [
+      "COPYING"
+    ]
+  },
+  "libtasn1": {
+    "kind": "archive",
+    "version": "4.20.0",
+    "url": "https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.20.0.tar.gz",
+    "sha256": "92e0e3bd4c02d4aeee76036b2ddd83f0c732ba4cda5cb71d583272b23587a76c",
+    "licence": "LGPL-2.1-or-later",
+    "licence_file": "COPYING.LESSERv2"
+  },
+  "gnutls": {
+    "kind": "archive",
+    "version": "3.8.9",
+    "url": "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.9.tar.xz",
+    "sha256": "69e113d802d1670c4d5ac1b99040b1f2d5c7c05daec5003813c049b5184820ed",
+    "licence": "LGPL-2.1-or-later",
+    "licence_url": "https://gitlab.com/gnutls/gnutls/-/raw/3.8.9/COPYING.LESSERv2"
+  },
+  "llvm": {
+    "kind": "git",
+    "url": "https://github.com/llvm/llvm-project.git",
+    "ref": "llvmorg-15.0.7",
+    "commit": "8dfdcc7b7bf66834a761bd8de445840ef68e4d1a",
+    "licence": "Apache-2.0 WITH LLVM-exception",
+    "licence_url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-15.0.7/llvm/LICENSE.TXT"
+  },
+  "moltenvk": {
+    "kind": "archive",
+    "version": "v1.4.2",
+    "url": "https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-macos.tar",
+    "sha256": "f95765a6229cb7b915990a2890ce12ebe36a730b021545d3d52ae69ce4c4024e",
+    "licence": "Apache-2.0",
+    "licence_url": "https://raw.githubusercontent.com/KhronosGroup/MoltenVK/v1.4.2/LICENSE",
+    "bundled_licences": {
+      "SPIRV-Cross": "https://raw.githubusercontent.com/KhronosGroup/SPIRV-Cross/6c09849fe88c48eaed08413aa022aaa136a3a057/LICENSE",
+      "SPIRV-Tools": "https://raw.githubusercontent.com/KhronosGroup/SPIRV-Tools/0d6fd73ca73830ccab5fa1f00ed5ed40124e2c55/LICENSE",
+      "cereal": "https://raw.githubusercontent.com/USCiLab/cereal/a56bad8bbb770ee266e930c95d37fff2a5be7fea/LICENSE"
+    }
+  },
+  "vulkan-loader": {
+    "kind": "git",
+    "url": "https://github.com/KhronosGroup/Vulkan-Loader.git",
+    "ref": "v1.4.363",
+    "commit": "9e9518d2cf00054a220ae1a40f4406804b420ef5",
+    "licence": "Apache-2.0",
+    "licence_url": "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/v1.4.363/LICENSE.txt"
+  },
+  "llvm-mingw": {
+    "kind": "archive",
+    "version": "20260908",
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20260908/llvm-mingw-20260908-ucrt-macos-universal.tar.xz",
+    "sha256": "d1dc5d1ecf3a3ced5ed5544c72f1acd0c8e84eb3024d520ecc6b143eec62a149",
+    "licence": "Apache-2.0 WITH LLVM-exception"
+  }
+}
