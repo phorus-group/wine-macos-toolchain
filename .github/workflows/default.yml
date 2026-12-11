@@ -1,0 +1,98 @@
+name: "Default Workflow"
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    types: [opened, edited, synchronize]
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+
+jobs:
+  notify-start:
+    name: Notify pipeline started
+    runs-on: ubuntu-latest
+    outputs:
+      thread-ts: ${{ steps.slack.outputs.notifications-thread-ts }}
+    steps:
+      - uses: phorus-group/slack-pipeline-notify-action@main
+        id: slack
+        with:
+          slack-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          notifications-channel: "C0AMP6VM0EB"
+          status: running
+
+  check:
+    name: Check scripts and pins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the scripts
+        run: cd scripts && shellcheck -x ./*.sh
+
+      - name: Check the SHA-256 of each archive pin
+        run: |
+          failed=0
+          for name in $(jq -r 'to_entries[] | select(.value.kind? == "archive") | .key' pins.json); do
+            url="$(jq -r --arg name "$name" '.[$name].url' pins.json)"
+            sha="$(jq -r --arg name "$name" '.[$name].sha256' pins.json)"
+            actual="$(curl -fsSL --retry 3 "$url" | sha256sum | cut -d' ' -f1)"
+            if [ "$actual" != "$sha" ]; then
+              echo "::error::$name: SHA-256 of $url is $actual, pins.json has $sha"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+  enforce-all-checks:
+    name: Enforce all checks
+    needs: [check]
+    if: ${{ !failure() && !cancelled() && github.ref_name != github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+    steps:
+      - name: Enforce all checks
+        uses: poseidon/wait-for-status-checks@main
+        with:
+          token: ${{ github.token }}
+          ignore_pattern: ".*Enforce all checks"
+
+  notify-end:
+    name: Notify pipeline finished
+    needs: [check, enforce-all-checks]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    outputs:
+      thread-ts: ${{ steps.slack.outputs.notifications-thread-ts }}
+    steps:
+      - uses: phorus-group/slack-pipeline-notify-action@main
+        id: slack
+        with:
+          slack-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          notifications-channel: "C0AMP6VM0EB"
+          status: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+
+  ci-assistant:
+    needs: [notify-start, check, enforce-all-checks, notify-end]
+    if: ${{ failure() }}
+    uses: phorus-group/workflows/.github/workflows/ci-assistant.yml@main
+    with:
+      slack-failure-channel: "C0AMP6VM0EB"
+      slack-thread-ts: ${{ needs.notify-end.outputs.thread-ts || needs.notify-start.outputs.thread-ts }}
+      admin-users: ${{ vars.CI_ASSISTANT_ADMIN_USERS }}
+      banned-users: ${{ vars.CI_ASSISTANT_BANNED_USERS }}
+      github-app-id: "3210197"
+    secrets:
+      claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+      github-app-private-key: ${{ secrets.CI_ASSISTANT_PRIVATE_KEY }}
