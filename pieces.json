@@ -34,7 +34,6 @@
     "deps": ["gmp", "nettle", "libunistring", "libtasn1"]
   },
   "llvm": {
-    "arch": ["x86_64"],
     "pins": ["llvm"],
     "files": ["scripts/llvm.sh"]
   },
