@@ -11,7 +11,7 @@ src="$BUILD/hostlibs-src-$ARCH/$name"
 host="$ARCH-apple-darwin"
 [ "$ARCH" = arm64 ] && host=aarch64-apple-darwin
 export CC="clang -arch $ARCH" CXX="clang++ -arch $ARCH"
-export CFLAGS="-O2 -mmacosx-version-min=11.0"
+export MACOSX_DEPLOYMENT_TARGET=11.0 CFLAGS="-O2 -mmacosx-version-min=11.0"
 export LDFLAGS="-L$prefix/lib -Wl,-rpath,$prefix/lib -Wl,-headerpad_max_install_names"
 export CPPFLAGS="-I$prefix/include" PKG_CONFIG_PATH="$prefix/lib/pkgconfig" PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig"
 
