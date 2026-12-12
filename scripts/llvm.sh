@@ -8,6 +8,7 @@ src="$(checkout llvm)"
 cmake -B "$BUILD/obj/llvm-$ARCH" -S "$src/llvm" \
   -DCMAKE_INSTALL_PREFIX="$stage/llvm" \
   -DCMAKE_OSX_ARCHITECTURES="$ARCH" \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
   -DLLVM_HOST_TRIPLE="$ARCH-apple-darwin" \
   -DLLVM_ENABLE_ASSERTIONS=On \
   -DLLVM_ENABLE_ZSTD=Off \

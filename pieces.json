@@ -4,6 +4,7 @@
   },
   "brew": {
     "pins": ["brew"],
+    "macos": true,
     "files": ["scripts/brew.sh"]
   },
   "freetype": {

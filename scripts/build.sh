@@ -3,7 +3,8 @@
 # $DIST/<piece>-<arch>.tar.xz, with the manifest $DIST/toolchain-<arch>.json.
 #
 # A piece's key is the SHA-256 of its build inputs: the architecture, its pins.json entries, the
-# SHA-256 of its files and the keys of the pieces it is built against. With $PREVIOUS set to the
+# SHA-256 of its files, the keys of the pieces it is built against and, for a piece marked macos in
+# pieces.json, the major macOS version of the machine that builds it. With $PREVIOUS set to the
 # manifest of an earlier release, as a path or a URL, a piece whose key is the same in that manifest
 # is copied from the folder of that manifest, and only the others are built.
 source "$(dirname "$0")/lib.sh"
@@ -61,6 +62,7 @@ build_piece() {
 
 jq -n --arg version "$version" --arg arch "$ARCH" --arg commit "$commit" \
   '{version: $version, arch: $arch, commit: $commit, pieces: {}}' > "$manifest"
+macos="$(sw_vers -productVersion | cut -d. -f1)"
 brew_copied=false
 brew_installed=false
 summary=()
@@ -69,12 +71,14 @@ while IFS= read -r name; do
     jq -n --arg file "$file" --arg sha "$(shasum -a 256 "$ROOT/$file" | cut -d' ' -f1)" '{($file): $sha}'
   done | jq -s 'add')"
   inputs="$(jq -S -c -n --arg name "$name" --arg arch "$ARCH" --argjson files "$files_json" \
-    --slurpfile pieces "$ROOT/pieces.json" --slurpfile pins "$PINS" --slurpfile manifest "$manifest" '
+    --arg macos "$macos" --slurpfile pieces "$ROOT/pieces.json" --slurpfile pins "$PINS" \
+    --slurpfile manifest "$manifest" '
     $pieces[0][$name] as $piece
     | {format: 1, piece: $name, arch: $arch,
        pins: (($piece.pins // []) | map({(.): $pins[0][.]}) | add // {}),
        files: $files,
-       deps: (($piece.deps // []) | map({(.): $manifest[0].pieces[.].key}) | add // {})}')"
+       deps: (($piece.deps // []) | map({(.): $manifest[0].pieces[.].key}) | add // {})}
+      + (if $piece.macos then {macos: $macos} else {} end)')"
   key="$(printf '%s' "$inputs" | shasum -a 256 | cut -d' ' -f1)"
   file="$name-$ARCH.tar.xz"
   stage="$stages/$name"

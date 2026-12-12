@@ -50,7 +50,9 @@ runner.
 
 `pieces.json` lists the pieces in build order, with the `pins.json` entries, the files and the other
 pieces each one is built from. The key of a piece is the SHA-256 of those inputs and its
-architecture, with the keys of the pieces it is built from in place of those pieces. With
+architecture, with the keys of the pieces it is built from in place of those pieces. A piece marked
+`macos`, the Homebrew kegs, also has the major macOS version of the machine that builds it in its
+key, because Homebrew builds for that version and a newer one does not run on an older runner. With
 `PREVIOUS` set to the manifest of an earlier release, as a URL or a path, `make toolchain` copies
 each piece whose key is the same in that manifest from the folder of that manifest, and builds only
 the others.
