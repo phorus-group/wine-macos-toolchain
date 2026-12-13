@@ -52,6 +52,7 @@ build_piece() {
     brew) "$ROOT/scripts/brew.sh" "$stage" ;;
     freetype | gmp | nettle | libunistring | libtasn1 | gnutls) "$ROOT/scripts/hostlibs.sh" "$name" "$stage" ;;
     llvm) "$ROOT/scripts/llvm.sh" "$stage" ;;
+    gstreamer) "$ROOT/scripts/gstreamer.sh" "$stage" ;;
     moltenvk | llvm-mingw | vulkan-loader) "$ROOT/scripts/sdk.sh" "$name" "$stage" ;;
     *)
       echo "error: pieces.json has $name, which build.sh does not know" >&2
