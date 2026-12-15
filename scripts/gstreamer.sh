@@ -30,6 +30,16 @@ for wrap in glib libffi pcre2 proxy-libintl; do
     exit 1
   fi
   cp "$(fetch "$wrap")" "$src/subprojects/packagecache/$file"
+  patch_file="$(sed -n 's/^patch_filename = //p' "$src/subprojects/$wrap.wrap")"
+  patch_url="$(sed -n 's/^patch_url = //p' "$src/subprojects/$wrap.wrap")"
+  if [ -n "$patch_file" ] && [ -n "$patch_url" ]; then
+    cached="$DOWNLOADS/$patch_file"
+    if [ ! -f "$cached" ]; then
+      curl -fsSL --retry 3 -o "$cached.part" "$patch_url"
+      mv "$cached.part" "$cached"
+    fi
+    cp "$cached" "$src/subprojects/packagecache/$patch_file"
+  fi
 done
 
 meson="$(command -v meson)" ninja="$(command -v ninja)"
