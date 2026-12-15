@@ -51,7 +51,7 @@
     "files": ["scripts/sdk.sh"]
   },
   "gstreamer": {
-    "pins": ["gstreamer", "ffmpeg", "glib", "libffi", "pcre2", "proxy-libintl", "nasm"],
+    "pins": ["gstreamer", "ffmpeg", "glib", "libffi", "pcre2", "pcre2-meson", "proxy-libintl", "nasm"],
     "files": ["scripts/gstreamer.sh"]
   }
 }
