@@ -34,7 +34,6 @@
     "deps": ["gmp", "nettle", "libunistring", "libtasn1"]
   },
   "llvm": {
-    "arch": ["x86_64"],
     "pins": ["llvm"],
     "files": ["scripts/llvm.sh"]
   },
@@ -50,5 +49,9 @@
     "arch": ["arm64"],
     "pins": ["vulkan-loader"],
     "files": ["scripts/sdk.sh"]
+  },
+  "gstreamer": {
+    "pins": ["gstreamer", "ffmpeg", "glib", "libffi", "pcre2", "proxy-libintl", "nasm"],
+    "files": ["scripts/gstreamer.sh"]
   }
 }
