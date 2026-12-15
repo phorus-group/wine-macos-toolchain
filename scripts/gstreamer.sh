@@ -30,6 +30,14 @@ for wrap in glib libffi pcre2 proxy-libintl; do
     exit 1
   fi
   cp "$(fetch "$wrap")" "$src/subprojects/packagecache/$file"
+  patch="$(sed -n 's/^patch_filename = //p' "$src/subprojects/$wrap.wrap")"
+  if [ -n "$patch" ]; then
+    if [ "$(sed -n 's/^patch_hash = //p' "$src/subprojects/$wrap.wrap")" != "$(pin "$wrap-meson" sha256)" ]; then
+      echo "error: GStreamer $(pin gstreamer version) wants the meson files of $wrap with another SHA-256 than $wrap-meson in pins.json" >&2
+      exit 1
+    fi
+    cp "$(fetch "$wrap-meson")" "$src/subprojects/packagecache/$patch"
+  fi
 done
 
 meson="$(command -v meson)" ninja="$(command -v ninja)"
@@ -87,7 +95,7 @@ for name in $filters; do options+=("-DFFmpeg:${name}_bsf=enabled"); done
 (
   unset CC CXX OBJC OBJCXX CFLAGS CXXFLAGS OBJCFLAGS CPPFLAGS LDFLAGS PKG_CONFIG_PATH
   export PKG_CONFIG_LIBDIR='' MACOSX_DEPLOYMENT_TARGET="$floor" PATH="$path"
-  "$meson" setup "$work/build" "$src" --native-file "$work/native.ini" "${options[@]}"
+  "$meson" setup "$work/build" "$src" --native-file "$work/native.ini" --wrap-mode=nodownload "${options[@]}"
   "$ninja" -C "$work/build"
   "$ninja" -C "$work/build" install > /dev/null
 )
